@@ -34,7 +34,15 @@ fn main() {
     let version = std::env::var("SLOT_VERSION")
         .ok()
         .filter(|v| !v.is_empty())
-        .or_else(|| git(&["describe", "--tags", "--abbrev=0"]))
+        .or_else(|| {
+            git(&[
+                "describe",
+                "--tags",
+                "--abbrev=0",
+                "--match",
+                "v*-erazemk.*",
+            ])
+        })
         .map(|t| t.trim_start_matches('v').to_string())
         .unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
     let date = Command::new("date")

@@ -1,6 +1,8 @@
 <div align="center">
 
-<img align="top" src=".github/resources/hero.webp" width="100%" alt="slot. A bespoke, Game Boy-centric frontend for the Anbernic RG SP."><br><a href="https://github.com/slot-cfw/slot/releases/latest"><img align="top" src="https://badges.slot-cfw.fyi/release.svg" width="20.7142%" alt="Download"></a><a href="https://slot-cfw.fyi"><img align="top" src=".github/resources/badges/guide.svg" width="19.5238%" alt="Guide"></a><a href="https://discord.gg/NYRWsSuPUu"><img align="top" src=".github/resources/badges/discord.svg" width="19.5238%" alt="Discord"></a><a href="https://github.com/slot-cfw/slot/stargazers"><img align="top" src="https://badges.slot-cfw.fyi/stars.svg" width="19.5238%" alt="Stars"></a><a href="https://github.com/slot-cfw/slot/releases"><img align="top" src="https://badges.slot-cfw.fyi/downloads.svg" width="20.7142%" alt="Downloads"></a>
+<img align="top" src=".github/resources/hero.webp" width="100%" alt="slot. A bespoke, Game Boy-centric frontend for the Anbernic RG SP.">
+
+[Fork downloads](https://github.com/erazemk/slot/releases) · [Upstream guide](https://slot-cfw.fyi) · [Discord](https://discord.gg/NYRWsSuPUu)
 
 </div>
 
@@ -20,7 +22,7 @@ Has support for GBA, GBC, and GB titles only.
 The user guide is upstream's, at [slot-cfw.fyi](https://slot-cfw.fyi). Upstream's release
 notes are in the [changelog](CHANGELOG.md).
 
-## What this fork adds
+## Features inherited from pvaibhav/slot
 
 Each feature links to a [wiki](https://github.com/pvaibhav/slot/wiki) page with screenshots, how it works, and what we measured.
 
@@ -75,8 +77,7 @@ Each feature links to a [wiki](https://github.com/pvaibhav/slot/wiki) page with 
 - ~~**Network time from BaseOS and `slot.local` beside the device's own name.**~~ Included
   upstream since **v1.15.0**. **Set Automatically** uses BaseOS's network time, and Gamebit
   answers at `slot.local` alongside `<hostname>.local`, with a numbered name on conflicts.
-- **[Updates from this fork.](https://github.com/pvaibhav/slot/wiki/Updates-and-releases)** System > Check for Updates installs this fork's releases, never
-  upstream's.
+- **Updates.** This build checks [erazemk/slot releases](https://github.com/erazemk/slot/releases) for slot and keeps [pvaibhav/BaseOS](https://github.com/pvaibhav/BaseOS/releases) for the OS.
 
 Your Frame Blending choice carries over when you update.
 
@@ -89,21 +90,19 @@ Join your Wi-Fi network from **Settings > System > Wi-Fi** in the shelf menu. Fo
 includes `Config/retroachievements.toml.example`. Remove `.example` from the name, and fill in
 your account. Everything else is automatic.
 
-## Versions
+## Developing this fork
 
-A release of this fork uses upstream's version with a suffix. `v1.4.0-pvaibhav.1` is the
-first release built on upstream 1.4.0, and `v1.4.0-pvaibhav.2` would be the second.
+`main` carries our patches on top of [pvaibhav/slot's `pvaibhav-improvements` branch](https://github.com/pvaibhav/slot/tree/pvaibhav-improvements). Develop and test on short-lived branches before merging into `main`.
 
-The current release is [v1.16.0-pvaibhav.2](https://github.com/pvaibhav/slot/releases/tag/v1.16.0-pvaibhav.2).
-Its [release notes](RELEASE_NOTES.md) describe the changes since the previous fork release.
+Git does not run repository hooks on an ordinary clone. To trust this repository's initial-checkout hook and configure `upstream` during the clone, use:
 
-## Release cadence
+```sh
+git -c core.hooksPath=.githooks clone https://github.com/erazemk/slot.git
+```
 
-This fork is synced to upstream slot releases every day at **07:30 CET Berlin time /
-01:30 EST New York time**. If a new version of slot
-is available, it is merged into this fork and released automatically.
+For an existing plain clone without an `upstream`, run `git remote add upstream https://github.com/pvaibhav/slot`. Fetch with `git fetch upstream`; push fork changes to `origin`.
 
-I release new features as I build and test them. They are carried forward in every new release.
+Our release tags use `vX.Y.Z-erazemk.N`. For a manual RG SP card test, run `task dist:device` and `sh tools/check-card-tree.sh dist-device`. Back up the card and copy the contents of `dist-device/` onto SD2. Install this first build manually: the updater in a pvaibhav build cannot switch forks. OTA checks need a published release on this fork with both the H700 ZIP and `versions.json`.
 
 ---
 
