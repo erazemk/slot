@@ -1,0 +1,50 @@
+name: Create checked release tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag matching RELEASE_NOTES.md (e.g. v1.16.0-erazemk.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check release version
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-erazemk\.[0-9]+$ ]]
+          test "$(head -n 1 RELEASE_NOTES.md)" = "# $VERSION"
+          ! git show-ref --verify --quiet "refs/tags/$VERSION"
+
+      - name: Prepare host checks
+        run: |
+          brew install go-task cargo-nextest
+          task core core:dsperate:host
+
+      - name: Run release checks and push their annotated tag
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          task tag VERSION="$VERSION"
+          git push origin "refs/tags/$VERSION"
+
+      # A tag pushed with GITHUB_TOKEN does not trigger a push workflow.
+      - name: Start the ARM64 release build on the checked tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$VERSION"
